@@ -1,0 +1,104 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PramaanTick</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+  <symbol id="i-file" viewBox="0 0 24 24"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5M9 13h6M9 17h4"/></symbol>
+  <symbol id="i-upload" viewBox="0 0 24 24"><path d="M12 16V5M7.5 9.5L12 5l4.5 4.5M4 16v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2"/></symbol>
+  <symbol id="i-swap" viewBox="0 0 24 24"><path d="M4 11a8 8 0 0 1 14-4.5L20 9M20 4v5h-5M20 13a8 8 0 0 1-14 4.5L4 15M4 20v-5h5"/></symbol>
+  <symbol id="i-user" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4.5 20a7.5 7.5 0 0 1 15 0"/></symbol>
+  <symbol id="i-cal" viewBox="0 0 24 24"><rect x="4" y="5" width="16" height="16" rx="2"/><path d="M4 10h16M8 3v4M16 3v4"/></symbol>
+  <symbol id="i-key" viewBox="0 0 24 24"><circle cx="8" cy="15" r="4"/><path d="M11 12l8-8M16 7l3 3"/></symbol>
+  <symbol id="i-eye" viewBox="0 0 24 24"><path d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12z"/><circle cx="12" cy="12" r="3"/></symbol>
+  <symbol id="i-lock" viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></symbol>
+  <symbol id="i-unlock" viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 7.7-1.5"/></symbol>
+  <symbol id="i-shield" viewBox="0 0 24 24"><path d="M12 3l8 3v6c0 4.5-3.3 8-8 9-4.7-1-8-4.5-8-9V6z"/><path d="M8.5 12l2.5 2.5 4.5-5"/></symbol>
+  <symbol id="i-shieldx" viewBox="0 0 24 24"><path d="M12 3l8 3v6c0 4.5-3.3 8-8 9-4.7-1-8-4.5-8-9V6z"/><path d="M9.5 9.5l5 5M14.5 9.5l-5 5"/></symbol>
+  <symbol id="i-pass" viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></symbol>
+  <symbol id="i-fail" viewBox="0 0 24 24"><path d="M6.5 6.5l11 11M17.5 6.5l-11 11"/></symbol>
+  <symbol id="i-note" viewBox="0 0 24 24"><path d="M12 6v7.5M12 17.5v.2"/></symbol>
+  <symbol id="i-skip" viewBox="0 0 24 24"><path d="M7 12h10"/></symbol>
+  <symbol id="i-save" viewBox="0 0 24 24"><path d="M12 4v11M7.5 10.5L12 15l4.5-4.5M4 16v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2"/></symbol>
+  <symbol id="i-plus" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M16.2 16.2L21 21M8 11h6M11 8v6"/></symbol>
+  <symbol id="i-minus" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M16.2 16.2L21 21M8 11h6"/></symbol>
+  <symbol id="i-globe" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c5 5.5 5 12.5 0 18M12 3c-5 5.5-5 12.5 0 18"/></symbol>
+  <symbol id="i-info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 11v5.5M12 7.7v.2"/></symbol>
+</defs></svg>
+
+<div id="side">
+  <header>
+    <img src="icon.svg" alt="" width="50" height="50">
+    <div><h1 data-t="app"></h1><p data-t="tagline"></p></div>
+    <div id="lang" role="group" aria-label="Language / भाषा">
+      <button type="button" data-lang="en" lang="en">English</button><button type="button" data-lang="hi" lang="hi">हिन्दी</button>
+    </div>
+  </header>
+
+  <ol id="steps">
+    <li><svg><use href="#i-file"/></svg><span data-t="step1"></span></li>
+    <li><svg><use href="#i-shield"/></svg><span data-t="step2"></span></li>
+    <li><svg><use href="#i-save"/></svg><span data-t="step3"></span></li>
+  </ol>
+
+  <main>
+    <button id="drop" type="button">
+      <span class="chip"><svg><use id="dropIcon" href="#i-upload"/></svg></span>
+      <span class="words"><strong id="dropTitle"></strong><span id="dropSub"></span></span>
+      <svg id="dropSwap" hidden><use href="#i-swap"/></svg>
+    </button>
+
+    <form id="form" hidden>
+      <div id="lock">
+        <div id="byName">
+          <label for="name" data-t="name"></label>
+          <div class="field"><svg><use href="#i-user"/></svg><input id="name" autocomplete="off" spellcheck="false" placeholder="Suresh Kumar" lang="en"></div>
+          <label for="dob" data-t="dob"></label>
+          <div class="field"><svg><use href="#i-cal"/></svg><input id="dob" autocomplete="off" inputmode="numeric" data-ph="dobPh"></div>
+        </div>
+        <div id="byPw" hidden>
+          <label for="pw" data-t="pw"></label>
+          <div class="field"><svg><use href="#i-key"/></svg><input id="pw" type="password" autocomplete="off" spellcheck="false">
+            <button id="eye" type="button" class="icon" aria-pressed="false"><svg><use href="#i-eye"/></svg></button></div>
+        </div>
+        <button id="swap" type="button" class="link"></button>
+      </div>
+      <label class="tick"><input id="online" type="checkbox" checked>
+        <span><span data-t="online"></span><small data-t="onlineSub"></small></span></label>
+      <button id="go" class="main"><svg><use id="goIcon" href="#i-unlock"/></svg><span id="goText"></span></button>
+    </form>
+
+    <p id="error" role="alert" hidden></p>
+
+    <section id="result" aria-live="polite" hidden>
+      <div id="banner"><svg><use id="bannerIcon" href="#i-shield"/></svg><div><h2 id="verdict"></h2><p id="who"></p></div></div>
+      <ul id="checks"></ul>
+      <button id="saveDisplay" class="main" type="button"><svg><use href="#i-shield"/></svg><span data-t="saveDisplay"></span></button>
+      <button id="saveUnlocked" class="second" type="button"><svg><use href="#i-unlock"/></svg><span data-t="saveUnlocked"></span></button>
+      <p id="saved" role="status"></p>
+      <p class="hint"><svg><use href="#i-info"/></svg><span data-t="hint"></span></p>
+    </section>
+  </main>
+  <footer data-t="footer"></footer>
+</div>
+
+<aside id="view">
+  <div id="empty">
+    <span class="orb"><svg><use id="emptyIcon" href="#i-file"/></svg></span>
+    <strong id="emptyTitle"></strong><span id="emptySub"></span>
+  </div>
+  <figure id="preview" hidden>
+    <figcaption><span id="previewTitle"></span>
+      <span class="tools"><button id="zoomOut" type="button" class="icon"><svg><use href="#i-minus"/></svg></button><output id="zoomNow">100%</output><button id="zoomIn" type="button" class="icon"><svg><use href="#i-plus"/></svg></button></span>
+    </figcaption>
+    <div id="pages" tabindex="0" role="group"></div>
+  </figure>
+</aside>
+<script src="lang.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

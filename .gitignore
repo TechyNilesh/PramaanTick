@@ -1,0 +1,5 @@
+.tools/
+build/bin/
+*.pdf
+.DS_Store
+frontend/wailsjs/

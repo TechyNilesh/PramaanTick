@@ -1,0 +1,118 @@
+name: build
+on:
+  push:
+    branches: [main]
+    tags: ["v*"]
+  pull_request:
+permissions:
+  contents: read
+jobs:
+  build:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { os: macos-latest, args: "-platform darwin/universal" }
+          - { os: windows-latest, args: "-platform windows/amd64" }
+          - { os: ubuntu-22.04, args: "-platform linux/amd64 -tags webkit2_41" }
+    runs-on: ${{ matrix.os }}
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-go@v7
+        with: { go-version-file: go.mod }
+      - name: Linux libraries
+        if: runner.os == 'Linux'
+        run: sudo apt-get update && sudo apt-get install -y libgtk-3-dev libwebkit2gtk-4.1-dev xvfb imagemagick
+      - run: go install github.com/wailsapp/wails/v2/cmd/wails@v2.17.5
+      - run: go vet ./... && go test ./...
+      - run: wails build -trimpath ${{ matrix.args }}
+      - run: mkdir -p out shots
+
+      - name: Package for macOS
+        if: runner.os == 'macOS'
+        run: |
+          app=build/bin/PramaanTick.app
+          plutil -lint $app/Contents/Info.plist
+          codesign --verify $app
+          $app/Contents/MacOS/PramaanTick help
+          mkdir dmg && cp -R $app dmg/ && ln -s /Applications dmg/Applications
+          hdiutil create -volname PramaanTick -srcfolder dmg -format UDZO out/PramaanTick-macOS.dmg
+
+      - name: Package for Windows and start it once
+        if: runner.os == 'Windows'
+        shell: pwsh
+        run: |
+          Copy-Item build/bin/PramaanTick.exe out/PramaanTick-Windows.exe
+          $p = Start-Process out/PramaanTick-Windows.exe -PassThru
+          Start-Sleep 12
+          if ($p.HasExited) { throw "the app closed by itself, code $($p.ExitCode)" }
+          Add-Type -AssemblyName System.Windows.Forms, System.Drawing
+          $s = [System.Windows.Forms.Screen]::PrimaryScreen.Bounds
+          $b = New-Object System.Drawing.Bitmap $s.Width, $s.Height
+          [System.Drawing.Graphics]::FromImage($b).CopyFromScreen(0, 0, 0, 0, $b.Size)
+          $b.Save("$pwd/shots/windows.png")
+          Stop-Process $p
+
+      - name: Package for Linux and start it once
+        if: runner.os == 'Linux'
+        run: |
+          v=$(jq -r .info.productVersion wails.json)
+          d=deb
+          mkdir -p $d/DEBIAN $d/usr/bin $d/usr/share/applications $d/usr/share/icons/hicolor/512x512/apps
+          install -m755 build/bin/PramaanTick $d/usr/bin/PramaanTick
+          convert build/appicon.png -resize 512x512 $d/usr/share/icons/hicolor/512x512/apps/pramaantick.png
+          cat > $d/usr/share/applications/pramaantick.desktop <<EOF
+          [Desktop Entry]
+          Type=Application
+          Name=PramaanTick
+          Name[hi]=प्रमाणटिक
+          Comment=Unlock and verify e-Aadhaar PDFs
+          Exec=PramaanTick
+          Icon=pramaantick
+          Categories=Office;Utility;
+          EOF
+          cat > $d/DEBIAN/control <<EOF
+          Package: pramaantick
+          Version: $v
+          Architecture: amd64
+          Maintainer: Nilesh Verma <49296182+TechyNilesh@users.noreply.github.com>
+          Depends: libgtk-3-0t64 | libgtk-3-0, libwebkit2gtk-4.1-0
+          Section: utils
+          Priority: optional
+          Homepage: https://nileshverma.com/PramaanTick/
+          Description: Unlock and verify e-Aadhaar PDFs on your own computer
+           Independent open-source app. Not affiliated with UIDAI.
+          EOF
+          dpkg-deb --root-owner-group --build $d out/PramaanTick-Linux-amd64.deb
+          tar -czf out/PramaanTick-Linux-amd64.tar.gz -C build/bin PramaanTick -C "$PWD" LICENSE README.md
+          sudo apt-get install -y ./out/PramaanTick-Linux-amd64.deb
+          PramaanTick help
+          export DISPLAY=:99
+          Xvfb :99 -screen 0 1360x800x24 & sleep 2
+          PramaanTick & p=$!
+          sleep 10
+          kill -0 $p
+          import -window root shots/linux.png
+          kill $p
+
+      - uses: actions/upload-artifact@v7
+        with: { name: "app-${{ runner.os }}", path: out/, if-no-files-found: error }
+      - uses: actions/upload-artifact@v7
+        if: runner.os != 'macOS'
+        with: { name: "shot-${{ runner.os }}", path: shots/ }
+
+  release:
+    if: startsWith(github.ref, 'refs/tags/v')
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v8
+        with: { pattern: app-*, path: out, merge-multiple: true }
+      - run: cd out && sha256sum * | tee SHA256SUMS.txt
+      - env: { GH_TOKEN: "${{ github.token }}" }
+        run: gh release create "$GITHUB_REF_NAME" out/* --repo "$GITHUB_REPOSITORY" --title "PramaanTick ${GITHUB_REF_NAME#v}" --generate-notes

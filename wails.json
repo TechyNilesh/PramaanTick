@@ -1,0 +1,12 @@
+{
+  "$schema": "https://wails.io/schemas/config.v2.json",
+  "name": "PramaanTick",
+  "outputfilename": "PramaanTick",
+  "author": { "name": "Nilesh Verma" },
+  "info": {
+    "productName": "PramaanTick",
+    "productVersion": "1.0.0",
+    "copyright": "MIT License",
+    "comments": "Unlock and verify e-Aadhaar PDFs. Not affiliated with UIDAI."
+  }
+}
