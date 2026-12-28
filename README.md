@@ -28,7 +28,7 @@
 | macOS (Apple silicon and Intel) | [PramaanTick-macOS.dmg](https://github.com/TechyNilesh/PramaanTick/releases/latest/download/PramaanTick-macOS.dmg) | Open it once, then **System Settings → Privacy & Security → Open Anyway** |
 | Windows 10 and 11 | [PramaanTick-Windows.exe](https://github.com/TechyNilesh/PramaanTick/releases/latest/download/PramaanTick-Windows.exe) | **More info → Run anyway** |
 | Ubuntu 22.04, Debian 12 or newer | [.deb](https://github.com/TechyNilesh/PramaanTick/releases/latest/download/PramaanTick-Linux-amd64.deb) | `sudo apt install ./PramaanTick-Linux-amd64.deb` |
-| Other Linux (needs GTK 3 and WebKitGTK 4.1) | [.tar.gz](https://github.com/TechyNilesh/PramaanTick/releases/latest/download/PramaanTick-Linux-amd64.tar.gz) | Unpack and run `PramaanTick` |
+| Other Linux (needs GTK 3 and WebKitGTK 4.1) | [.tar.gz](https://github.com/TechyNilesh/PramaanTick/releases/latest/download/PramaanTick-Linux-amd64.tar.gz) | Unpack and run `PramaanTick`. For Hindi, install a Devanagari font such as Noto Sans Devanagari |
 
 The systems warn you because the app is not signed with a paid developer certificate. `SHA256SUMS.txt` in each release lists the checksums.
 
